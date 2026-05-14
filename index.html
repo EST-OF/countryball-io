@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CountryBall.io</title>
+<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══ MENU ═════════════════════════════════════════════════ -->
+<div id="menu">
+  <div class="menu-bg-grid"></div>
+  <div class="menu-particles" id="menuParticles"></div>
+  <div class="menu-content">
+    <div>
+      <div class="game-title">CountryBall<span>.io</span></div>
+      <div class="subtitle">Eat · Grow · Dominate</div>
+    </div>
+    <div class="menu-card">
+      <div class="field-label">Choose Your Country</div>
+      <div class="country-dropdown-wrap" id="countryDropdownWrap">
+        <div class="country-dropdown-trigger" id="countryTrigger">
+          <img class="trigger-flag" id="triggerFlag" src="" alt="">
+          <span class="trigger-name" id="triggerName">Select a country…</span>
+          <span class="trigger-arrow">&#9660;</span>
+        </div>
+        <div class="country-dropdown-menu" id="countryDropdownMenu">
+          <div class="dropdown-search-wrap">
+            <span class="dropdown-search-icon">&#128269;</span>
+            <input class="dropdown-search" id="countrySearch" placeholder="Search country…" autocomplete="off">
+          </div>
+          <div class="dropdown-list" id="dropdownList"></div>
+          <div class="dropdown-no-results" id="dropdownNoResults">No countries found</div>
+        </div>
+      </div>
+      <div class="field-label" style="margin-top:16px;">Your Name</div>
+      <input class="neon-input" id="playerNameInput" placeholder="Enter your name…" maxlength="18" value="Player">
+    </div>
+    <button class="play-btn" id="playBtn">&#9654; &nbsp; PLAY NOW</button>
+  </div>
+</div>
+
+<!-- ══ TUTORIAL ══════════════════════════════════════════════ -->
+<div id="tutorial">
+  <div class="tut-box">
+    <div class="tut-title">HOW TO PLAY</div>
+    <div class="tut-steps">
+      <div class="tut-step">
+        <div class="tut-icon">🕹️</div>
+        <div class="tut-text"><strong>Move</strong> your mouse or drag the joystick to steer.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-icon">🍒</div>
+        <div class="tut-text"><strong>Eat glowing food</strong> to grow bigger and earn points.</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-icon">💥</div>
+        <div class="tut-text"><strong>Eat smaller balls</strong> to absorb them. Avoid bigger ones!</div>
+      </div>
+      <div class="tut-step">
+        <div class="tut-icon">⚡</div>
+        <div class="tut-text">Hold <strong>Shift</strong> or tap <strong>BOOST</strong> for a speed burst.</div>
+      </div>
+    </div>
+    <button class="tut-skip" id="tutSkipBtn">&#9654; &nbsp; START PLAYING</button>
+  </div>
+</div>
+
+<!-- ══ GAME ══════════════════════════════════════════════════ -->
+<canvas id="gameCanvas"></canvas>
+<div id="killFlash"></div>
+<div id="dangerVignette"></div>
+<div id="lbNotif"></div>
+<div id="eventFeed"></div>
+
+<!-- ══ HUD ═══════════════════════════════════════════════════ -->
+<div id="hud">
+  <div class="hud-score">
+    <div class="player-name" id="hudName">Player</div>
+    <div class="score-val" id="hudScore">0</div>
+    <div class="score-label">Score</div>
+  </div>
+  <div class="hud-leaderboard">
+    <div class="lb-title">🏆 Leaderboard</div>
+    <div id="leaderboardList"></div>
+  </div>
+  <div class="hud-controls">
+    <span>Mouse</span> — Move<br>
+    <span>Shift</span> — Boost
+  </div>
+  <div class="boost-bar-wrap">
+    <div class="boost-label">Boost Energy</div>
+    <div class="boost-bar"><div class="boost-fill" id="boostFill" style="width:100%"></div></div>
+  </div>
+  <div class="hud-minimap"><canvas id="minimapCanvas" width="120" height="120"></canvas></div>
+  <div id="soundToggle" style="pointer-events:all;">
+    <span class="sound-icon" id="soundIcon">🔊</span>
+    <span id="soundLabel">SOUND ON</span>
+  </div>
+</div>
+
+<!-- Mobile controls OUTSIDE #hud -->
+<div id="joystickWrap">
+  <div id="joystickBase"></div>
+  <div id="joystickKnob"></div>
+</div>
+<button id="mobileBoostBtn"><span>⚡</span>BOOST</button>
+
+<!-- ══ GAME OVER ══════════════════════════════════════════════ -->
+<div id="gameOver">
+  <div class="go-content">
+    <div class="go-title">GAME OVER</div>
+    <div class="go-killer" id="goKiller"></div>
+    <div class="go-score">Your final score<strong id="finalScore">0</strong></div>
+    <div class="go-stats">
+      <div class="go-stat">
+        <div class="go-stat-val" id="goKills">0</div>
+        <div class="go-stat-label">Kills</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-val" id="goTime">0s</div>
+        <div class="go-stat-label">Survived</div>
+      </div>
+      <div class="go-stat">
+        <div class="go-stat-val" id="goBest">0</div>
+        <div class="go-stat-label">Best Score</div>
+      </div>
+    </div>
+    <div class="go-message" id="goMessage"></div>
+    <div class="go-btns">
+      <button class="go-btn restart" id="restartBtn">&#8634; Restart</button>
+      <button class="go-btn menu" id="menuBtn">&#8962; Menu</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AD OVERLAY ════════════════════════════════════════════ -->
+<div id="adOverlay">
+  <div class="ad-label">AD BREAK</div>
+  <div class="ad-sub">Game resumes after the ad…</div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
